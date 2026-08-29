@@ -1,0 +1,42 @@
+name: Publish Linux and OpenSBI release assets
+
+on:
+  push:
+    branches:
+      - release-assets-upload
+    paths:
+      - 'release_payload/linux-b63c0106ae87/**'
+      - 'release_payload/opensbi-3ab15572bc24/**'
+      - '.github/workflows/publish-linux-opensbi-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Reassemble assets
+        run: |
+          mkdir -p out
+          cat release_payload/linux-b63c0106ae87/part-* > out/linux-b63c0106ae87.tar.gz
+          cat release_payload/opensbi-3ab15572bc24/part-* > out/opensbi-3ab15572bc24.tar.gz
+          ls -lh out/
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: linux-opensbi-release
+          name: Linux and OpenSBI snapshots
+          files: |
+            out/linux-b63c0106ae87.tar.gz
+            out/opensbi-3ab15572bc24.tar.gz
+          overwrite_files: true
+          draft: false
+          prerelease: false
+          generate_release_notes: true
